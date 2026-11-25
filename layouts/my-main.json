@@ -181,7 +181,13 @@
               "id": "usage-limits",
               "type": "block",
               "content": {
-                "mod": "usage-limits"
+                "mod": "usage-limits",
+                "props": {
+                  "claudeAccounts": [
+                    { "configDir": "~/.claude", "name": "Claude" },
+                    { "configDir": "~/.claude-personal", "name": "Claude Personal" }
+                  ]
+                }
               },
               "size": {
                 "weight": 2.200000047683716
