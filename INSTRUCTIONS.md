@@ -1,0 +1,107 @@
+# Herdr customizations
+
+`~/.config/herdr-app` is a git repo that tracks only the personal parts of
+herdr-app's home. `.gitignore` lists them. Herdr's stock mods and layouts, app
+state, caches and logs are ignored. Herdr replaces its stock files on every
+start, so personal changes live in separate mods or in clones, never in stock
+files.
+
+## What's customized
+
+### Mods
+
+| Mod | What it does | Kind |
+|---|---|---|
+| `my-spaces` | Sidebar spaces list: stock `spaces` plus a "merged" marker on worktrees whose branch is in origin's default branch, repo favicons as space avatars, and dragging machine headers to reorder machines | clone of `spaces` |
+| `panel-buttons` | Status-bar buttons for side panels the stock tab bar has no button for (Forgejo), plus a `panel-buttons.<panel>` key command per panel. Adds those panels to shared `workspace.panels` so the stock tab bar remembers them per space | own |
+| `fork-agent` | Forks the focused pane's Claude Code session into a new tab of the same space (`claude --resume <id> --fork-session`) | own |
+| `forgejo` | Forgejo side panel for git.paro.software: repo PRs with CI, review requests, assigned issues, inbox. Token in `~/.config/forgejo-token` | own |
+| `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | own |
+| `auto-title` | Names tabs after their agent's session title. Leaves tabs you renamed alone. Draws nothing: it sits in a 0px block | own |
+| `agent-resume` | Types `claude --resume` / `codex resume` into terminals that came back as plain shells after a reboot or herdr-core restart | own |
+
+### Layout
+
+`layouts/my-main.json` (the active layout) is a clone of the stock `main`
+layout. It uses `my-spaces` in the sidebar and has a third side-panel tab for
+`forgejo`. Its status row holds `usage-limits`, `panel-buttons` and a 0px
+`auto-title`. Everything else is stock: the tab bar (`tabs`), the terminal and
+space menus (`menu`).
+
+### Keys (`keys.json`)
+
+| Key | Action |
+|---|---|
+| Ctrl+Shift+G | Toggle the Forgejo panel |
+| Ctrl+Shift+D | Fork agent (also "Fork agent" in the palette) |
+| Ctrl+Shift+R | Resume agents |
+| Ctrl+Shift+K | Picker |
+| Alt+H/J/K/L | Move between panes |
+| Alt+Shift+H/J/K/L | Swap panes |
+| Alt+1–9 / Ctrl+1–9 | Select space / tab |
+| Ctrl+Left/Right, Ctrl+Backspace | Word movement and delete in terminals |
+
+### Outside this folder
+
+- `~/.claude/settings.json` has two herdr hooks: herdr's own
+  `herdr-agent-state.sh` (overwritten when herdr updates its integration) and
+  `agent_resume.py hook claude`, which records which Claude session runs in
+  which pane.
+- `~/.claude/skills/herdr-resume-agents/` is an older skill for resuming
+  agents. The `agent-resume` mod covers the same ground.
+
+## After a herdr update
+
+Herdr refreshes its stock mods when it starts. Then run:
+
+```sh
+~/.config/herdr-app/.upstream/sync.sh
+```
+
+It needs `main` checked out with no uncommitted changes. It copies the stock
+files of every cloned mod onto the `upstream` branch and merges `upstream`
+into `main`. Git applies herdr's changes and stops only where herdr and you
+changed the same lines.
+
+On a conflict:
+
+1. Fix the files git lists. Herdr keeps running the last good version of a
+   mod while its file is broken.
+2. Check each mod you touched:
+   `herdr-app check ~/.config/herdr-app/mods/<name>`
+3. `git add -A && git commit`
+4. `herdr-app status` should show `"errors": []`.
+
+The layout isn't synced: herdr rewrites `my-main.json` in its own key order,
+so a merge would mostly be noise. Compare it with `layouts/main.json` by hand
+when the stock layout gains something you want.
+
+## Changing things
+
+- **Prefer a separate mod over a clone.** Most additions fit in their own mod:
+  a status-row block, a popup opened with `mod.open:<name>`, a palette entry
+  in `mod.json`, or a key command via `nextCommand()`. `panel-buttons` and
+  `fork-agent` replaced the `my-tabs` and `my-menu` clones this way.
+- **New mod:** create `mods/<name>/`, add `!/mods/<name>/` to `.gitignore`,
+  and run `herdr-app check` on it.
+- **New clone** (only when the change has to go inside a stock mod):
+  1. `herdr-app do mod.clone '{"name":"x","as":"my-x"}'`
+  2. Add `!/mods/my-x/` to `.gitignore` and commit the untouched clone.
+  3. Run `sync.sh` once **before editing**, so the stock starting point is on
+     `upstream`.
+  4. Keep edits small and local: add new functions, don't reformat or reorder
+     stock code. Every stock line you touch can conflict later.
+- **Layout edits:** edit `layouts/my-main.json` directly. Avoid
+  `herdr-app do layout.set`: it wipes the saved clicks in
+  `layouts/.state/my-main.json` (sidebar and panel widths, list split, theme
+  pick).
+- Commit after each change. Git history is the rollback: the first commit
+  still holds the retired `my-tabs`, `my-menu` and the old `my-spaces`.
+
+## Open choices in `my-spaces`
+
+- A space with an emoji in its name and a repo favicon shows the favicon. To
+  let the emoji win, change the avatar condition in `row()`.
+- The "merged" and favicon checks run outside stock's `AT_ONCE` limit on
+  concurrent git checks. Each repeats at most every 5 minutes, but with many
+  worktree spaces they all start together when the app launches.

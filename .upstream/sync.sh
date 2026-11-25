@@ -8,7 +8,7 @@
 # merges `upstream` into `main`: git applies herdr's changes and only stops
 # where herdr and you changed the same lines.
 #
-# Run it after herdr updates (herdr refreshes its stock mods on start):
+# See ../INSTRUCTIONS.md. Run it after herdr updates (herdr refreshes its stock mods on start):
 #   ~/.config/herdr-app/.upstream/sync.sh
 # After `mod.clone`-ing a new mod, run it once before editing the clone, so its
 # stock starting point is on `upstream`.
