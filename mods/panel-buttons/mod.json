@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Panel buttons",
+  "palette": [
+    { "title": "Toggle Forgejo panel", "command": "panel-buttons.forgejo", "words": "pull requests issues reviews" }
+  ]
+}

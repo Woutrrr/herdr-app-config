@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Fork agent",
+  "overlay": { "kind": "popup", "at": "top", "offset": 44, "width": 340, "height": 40, "frame": "none" },
+  "palette": [
+    { "title": "Fork agent", "command": "mod.open", "args": { "name": "fork-agent" }, "words": "claude fork session copy duplicate" }
+  ]
+}

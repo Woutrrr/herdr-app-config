@@ -1,0 +1,30 @@
+# Only the personal parts of herdr-app's home are tracked. Everything else
+# (stock mods, app state, caches, logs) is herdr's own and ignored.
+/*
+!/.gitignore
+!/.upstream/
+!/keys.json
+!/settings.json
+!/layouts/
+/layouts/*
+!/layouts/my-main.json
+
+# Personal mods: add new ones here.
+!/mods/
+/mods/*
+!/mods/agent-resume/
+!/mods/auto-title/
+!/mods/fork-agent/
+!/mods/forgejo/
+!/mods/my-menu/
+!/mods/my-spaces/
+!/mods/my-tabs/
+!/mods/panel-buttons/
+!/mods/usage-limits/
+
+# Files herdr writes into every mod folder, and per-mod caches.
+gpui-kit.d.ts
+jsconfig.json
+.favicons/
+.agent-resume-install.json
+node_modules/
