@@ -2,8 +2,6 @@
 # (stock mods, app state, caches, logs) is herdr's own and ignored.
 /*
 !/.gitignore
-!/INSTRUCTIONS.md
-!/.upstream/
 !/keys.json
 !/settings.json
 !/layouts/
