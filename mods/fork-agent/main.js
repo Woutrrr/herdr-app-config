@@ -14,8 +14,10 @@ const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "�
 const isClaude = (term) => term?.program?.key === "claude" || term?.report?.app === "claude-code";
 
 // The Claude session running in a terminal: Claude writes
-// ~/.claude/sessions/<pid>.json for each live process, so find the one whose
-// process descends from the terminal's shell. Returns { sessionId, cwd }.
+// <config dir>/sessions/<pid>.json for each live process, so find the one whose
+// process descends from the terminal's shell. Every ~/.claude* config dir is
+// searched, so a second account (CLAUDE_CONFIG_DIR=~/.claude-personal) is found
+// too. Returns { sessionId, cwd, configDir }; configDir is null for ~/.claude.
 async function claudeSession(address) {
   const on = address.includes("/") ? address.split("/")[0] : null;
   const got = await hc(["get", address]);
@@ -28,7 +30,7 @@ async function claudeSession(address) {
         'Get-ChildItem "$env:USERPROFILE\\.claude\\sessions\\*.json" | ForEach-Object { (Get-Content $_.FullName -Raw) -replace "\\r?\\n", "" }'],
         { on, timeout: 30000 })
     : await exec("sh", ["-c",
-        'ps -eo pid=,ppid=; echo @@SESSIONS@@; for f in "$HOME"/.claude/sessions/*.json; do [ -f "$f" ] && tr -d "\\n" < "$f" && echo; done'],
+        'ps -eo pid=,ppid=; echo @@SESSIONS@@; for f in "$HOME"/.claude*/sessions/*.json; do [ -f "$f" ] && printf "%s\\t" "${f%/sessions/*}" && tr -d "\\n" < "$f" && echo; done'],
         { on, timeout: 30000 });
   if (r.code !== 0) throw new Error(r.stderr.trim() || "couldn't read Claude's sessions");
   const [table, sessions = ""] = r.stdout.split("@@SESSIONS@@");
@@ -48,12 +50,33 @@ async function claudeSession(address) {
   }
   const found = sessions
     .split("\n")
-    .map((l) => { try { return JSON.parse(l); } catch { return null; } })
+    .map(sessionLine)
     .filter((s) => s?.sessionId && depth.has(s.pid))
     .sort((a, b) => depth.get(a.pid) - depth.get(b.pid));
   if (!found.length) throw new Error("No running Claude session found in this pane.");
-  return { sessionId: found[0].sessionId, cwd: found[0].cwd || term.cwd };
+  const { sessionId, cwd, configDir } = found[0];
+  return { sessionId, cwd: cwd || term.cwd, configDir };
 }
+
+// One line of the sessions listing: "<config dir>\t<json>" on Linux and macOS,
+// bare JSON on Windows (which only reads the default dir).
+function sessionLine(line) {
+  const tab = line.indexOf("\t");
+  const dir = tab > 0 && !line.startsWith("{") ? line.slice(0, tab) : null;
+  try {
+    const s = JSON.parse(dir ? line.slice(tab + 1) : line);
+    return { ...s, configDir: dir && !dir.endsWith("/.claude") ? dir : null };
+  } catch {
+    return null;
+  }
+}
+
+// Fork under the account the session runs in: a session is only found again
+// under its own config dir.
+const forkArgv = (session) => [
+  ...(session.configDir ? ["env", `CLAUDE_CONFIG_DIR=${session.configDir}`] : []),
+  "claude", "--resume", session.sessionId, "--fork-session",
+];
 
 function forkInto(address, session) {
   const pane = panes().find((p) => p.terminal === address);
@@ -63,7 +86,7 @@ function forkInto(address, session) {
     ...(space ? { space: space.id } : {}),
     folder: session.cwd,
     name: `⑂ ${title || "fork"}`.slice(0, 40),
-    argv: ["claude", "--resume", session.sessionId, "--fork-session"],
+    argv: forkArgv(session),
   });
 }
 
