@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Open in Cursor",
+  "palette": [
+    { "title": "Open in Cursor", "command": "open-in-cursor.open", "words": "editor ide vscode remote ssh code" }
+  ]
+}

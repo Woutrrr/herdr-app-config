@@ -60,7 +60,8 @@
     "f2": "tab.rename",
     "shift-f2": "space.rename",
     "ctrl-shift-r": "mod.open:agent-resume",
-    "ctrl-shift-d": "mod.open:fork-agent"
+    "ctrl-shift-d": "mod.open:fork-agent",
+    "ctrl-shift-i": "open-in-cursor.open"
   },
   "terminal": {
     "ctrl-backspace": "send:\u0017",

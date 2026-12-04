@@ -195,6 +195,16 @@
               "min": 130
             },
             {
+              "id": "open-in-cursor",
+              "type": "block",
+              "content": {
+                "mod": "open-in-cursor"
+              },
+              "size": {
+                "px": 72
+              }
+            },
+            {
               "id": "panel-buttons",
               "type": "block",
               "content": {
