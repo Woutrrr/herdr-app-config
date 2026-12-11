@@ -29,6 +29,10 @@ function legacyWindows(rl) {
   if (rl.seven_day?.utilization != null) {
     out.push(makeWindow({ id: "weekly_all", short: "wk", long: "Weekly", percent: rl.seven_day.utilization, resetsAt: toEpoch(rl.seven_day.resets_at), durationSec: WEEK }));
   }
+  const scoped = Array.isArray(rl.model_scoped) ? rl.model_scoped : [];
+  for (const m of scoped.filter((s) => s?.display_name && s.utilization != null)) {
+    out.push(makeWindow({ id: `weekly_scoped:${m.display_name}`, short: m.display_name, long: `Weekly · ${m.display_name}`, percent: m.utilization, resetsAt: toEpoch(m.resets_at), durationSec: WEEK }));
+  }
   return out;
 }
 

@@ -25,7 +25,7 @@ herdr doesn't ship it.
 | `panel-buttons` | Status-bar buttons for side panels the stock tab bar has no button for (Forgejo), plus a `panel-buttons.<panel>` key command per panel. Adds those panels to shared `workspace.panels` so the stock tab bar remembers them per space | own |
 | `fork-agent` | Forks the focused pane's Claude Code session into a new tab of the same space (`claude --resume <id> --fork-session`) | own |
 | `forgejo` | Forgejo side panel for git.paro.software: repo PRs with CI, review requests, assigned issues, inbox. Token in `~/.config/forgejo-token` | own |
-| `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | installed: [nozikov/herdr-usage-limits](https://github.com/nozikov/herdr-usage-limits) as of 2026-11-23 (`4fbfdf3`), unmodified |
+| `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | installed: [nozikov/herdr-usage-limits](https://github.com/nozikov/herdr-usage-limits) as of 2026-12-08 (`862bff4`), unmodified (without its `test/`) |
 | `auto-title` | Names tabs after their agent's session title. Leaves tabs you renamed alone. Draws nothing: it sits in a 0px block | own |
 | `agent-resume` | Types `claude --resume` / `codex resume` into terminals that came back as plain shells after a reboot or herdr-core restart | installed: [thuanlm215/herdr-agent-resume](https://github.com/thuanlm215/herdr-agent-resume) 0.4.2, unmodified |
 | `open-in-cursor` | Status-bar "Cursor" button (also Ctrl+Shift+I and the palette) that opens the focused pane's git root in the local Cursor. Remote spaces open over Remote-SSH (`cursor://vscode-remote/ssh-remote+<target><folder>`, with the machine's ssh target from `hc machine ls`) | own |

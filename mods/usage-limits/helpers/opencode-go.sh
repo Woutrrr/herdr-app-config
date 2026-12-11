@@ -18,29 +18,47 @@ key_of() {
   return 0
 }
 
-key=${HERDR_USAGE_OPENCODE_GO_KEY:-}
-if [ -z "$key" ]; then
-  set -- "$HERDR_USAGE_OPENCODE_GO_AUTH" \
-    "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" \
-    "$HOME/.config/opencode/auth.json" \
-    "$HOME/.pi/agent/auth.json"
-  for file in "$@"; do
+key_in_files() {
+  for file; do
     [ -r "$file" ] || continue
-    key=$(key_of "$file")
-    [ -n "$key" ] && break
+    found=$(key_of "$file")
+    if [ -n "$found" ]; then
+      printf '%s\n' "$found"
+      return 0
+    fi
   done
+  return 0
+}
+
+stored() {
+  db=${HERDR_USAGE_OPENCODE_DB:-${XDG_DATA_HOME:-$HOME/.local/share}/opencode/opencode.db}
+  sh "$(dirname "$0")/opencode-db.sh" "$1" "$db" 2>/dev/null
+  return 0
+}
+
+key=${HERDR_USAGE_OPENCODE_GO_KEY:-}
+[ -n "$key" ] || key=$(key_in_files "${HERDR_USAGE_OPENCODE_GO_AUTH:-}")
+[ -n "$key" ] || key=$(stored go-key)
+[ -n "$key" ] || key=$(key_in_files \
+  "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" \
+  "$HOME/.config/opencode/auth.json" \
+  "$HOME/.pi/agent/auth.json")
+org=${HERDR_USAGE_OPENCODE_GO_ORG:-}
+if [ -z "$key" ]; then
+  signed_in=$(stored sign-in)
+  key=${signed_in%%|*}
+  [ -n "$org" ] || [ -z "$key" ] || org=${signed_in#*|}
 fi
 [ -n "$key" ] || exit "$NOT_INSTALLED"
 case "$key" in
   *[!A-Za-z0-9._-]*) exit "$NOT_INSTALLED" ;;
 esac
 
-org=${HERDR_USAGE_OPENCODE_GO_ORG:-}
 org_header=
 if [ -n "$org" ]; then
   case "$org" in
     *[!A-Za-z0-9._-]*)
-      printf '%s\n' '{"error":{"message":"HERDR_USAGE_OPENCODE_GO_ORG has invalid characters"}}'
+      printf '%s\n' '{"error":{"message":"The OpenCode Go workspace id has invalid characters"}}'
       exit 0
       ;;
   esac

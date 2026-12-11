@@ -1,14 +1,15 @@
 import { level, tokens } from "./format.js";
 import { isOnBar } from "./prefs.js";
+import { SESSION_AGENTS, agentOfMode, showsModel } from "./session-agents.js";
 
-export const AGENT_NAMES = { opencode: "OpenCode", pi: "Pi" };
+export const AGENT_NAMES = Object.fromEntries(Object.values(SESSION_AGENTS).filter((a) => a.name).map((a) => [a.mode, a.name]));
 const MODEL_ID = /^[A-Za-z0-9._:/-]+$/;
 
 export function parseSession(text, app) {
   const f = Object.fromEntries((text ?? "").trim().split(/\s+/).map((kv) => kv.split("=")));
   const n = (k) => (/^\d+$/.test(f[k] ?? "") ? Number(f[k]) : null);
   if (!n("tokens")) return null;
-  const model = Object.hasOwn(AGENT_NAMES, app) ? { model: MODEL_ID.test(f.model ?? "") ? f.model : null } : {};
+  const model = showsModel(app) ? { model: MODEL_ID.test(f.model ?? "") ? f.model : null } : {};
   return {
     app,
     tokens: n("tokens"),
@@ -30,7 +31,7 @@ function context(s) {
 }
 
 function who(s) {
-  const name = Object.hasOwn(AGENT_NAMES, s.app) ? AGENT_NAMES[s.app] : null;
+  const name = agentOfMode(s.app)?.name ?? null;
   return name && s.model ? `${name} · ${s.model}` : name;
 }
 

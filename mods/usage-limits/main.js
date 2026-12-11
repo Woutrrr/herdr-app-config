@@ -6,7 +6,7 @@ import { runProviderHelper, readTerminalSession } from "./io/helpers.js";
 import { PANEL, barModel, cardModel, chooseDensity, sessionNumbersWidth, wanted } from "./lib/view.js";
 import { effectivePrefs, inPanel } from "./lib/prefs.js";
 import { sessionOnBar, sessionView } from "./lib/session.js";
-import { NEVER_FETCHED, crashedState, fetchedState } from "./lib/fetch-state.js";
+import { NEVER_FETCHED, asksSlowPlan, crashedState, fetchedState } from "./lib/fetch-state.js";
 import { statusBar } from "./ui/bar.js";
 import { limitsPanel } from "./ui/panel.js";
 import { settingsPanel } from "./ui/settings.js";
@@ -30,7 +30,7 @@ export default class UsageLimits extends View {
       providers: providersFor(props()), activeAccount: null,
       terminal: null, session: null, sessionReadAtMs: 0, sessionBusy: false, sessionChoices: null,
       sessionChoosing: false, sessionManual: false, sessionRevision: 0,
-      lastFetchAtS: {}, fetching: {}, unwanted: {},
+      lastFetchAtS: {}, fetching: {}, forcedNext: {}, unwanted: {},
     });
     this.act = viewActions(this);
     this.sessionWas = sessionWanted(this.prefs());
@@ -49,21 +49,29 @@ export default class UsageLimits extends View {
     for (const p of this.providers) {
       if (!wanted(prefs, p, st, this.providers)) continue;
       const every = st[p.id]?.installed === false ? NOT_INSTALLED_FETCH_EVERY_S : FETCH_EVERY_S;
-      if (force || nowS() - (this.lastFetchAtS[p.id] ?? 0) >= every) this.fetch(p, cx);
+      if (force || nowS() - (this.lastFetchAtS[p.id] ?? 0) >= every) this.fetch(p, cx, force);
     }
     this.readSession(cx);
     cx.notify();
   }
 
-  fetch(p, cx) {
-    if (this.fetching[p.id]) return;
+  fetch(p, cx, forced = false) {
+    if (this.fetching[p.id]) {
+      this.forcedNext[p.id] ||= forced;
+      return;
+    }
     this.fetching[p.id] = true;
     this.lastFetchAtS[p.id] = nowS();
     cx.spawn(async (later) => {
       const prev = states()[p.id] ?? NEVER_FETCHED;
-      const next = await runProviderHelper(p).then((r) => fetchedState(prev, p, r, nowS())).catch((e) => crashedState(prev, p, e, nowS()));
+      const withPlan = asksSlowPlan(p, prev, nowS(), forced);
+      const next = await runProviderHelper(p, withPlan).then((r) => fetchedState(prev, p, r, nowS(), withPlan)).catch((e) => crashedState(prev, p, e, nowS()));
       this.fetching[p.id] = false;
       setShared(KEY_STATE, { ...states(), [p.id]: next });
+      if (this.forcedNext[p.id]) {
+        this.forcedNext[p.id] = false;
+        this.fetch(p, later, true);
+      }
       later.notify();
     });
   }
@@ -117,7 +125,7 @@ export default class UsageLimits extends View {
     const asked = shared(KEY_REFRESH) ?? 0;
     if (asked === this.seenRefresh) return;
     this.seenRefresh = asked;
-    for (const p of want) this.fetch(p, cx);
+    for (const p of want) this.fetch(p, cx, true);
   }
 
   drawPanel(t, prefs) {

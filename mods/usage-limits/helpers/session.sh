@@ -114,10 +114,22 @@ opencode() {
   exec sh "$here/opencode-db.sh" session "$db" "$cwd" "$start"
 }
 
+agy() {
+  brain=${HERDR_USAGE_AGY_HOME:-$HOME/.gemini/antigravity-cli}/brain
+  [ -d "$brain" ] || exit "$NO_READING"
+  ids=$(sh "$here/agy-held-open.sh" "$brain" "$pid")
+  case "$ids" in '' | *"
+"*) exit "$NO_READING" ;; esac
+  file=$brain/$ids/.system_generated/logs/transcript.jsonl
+  [ -f "$file" ] || exit "$NO_READING"
+  awk -f "$awk_dir/json-field.awk" -f "$awk_dir/agy-session.awk" "$file"
+}
+
 case "$app" in
   claude) shift 2; claude "$@" ;;
   codex) exec python3 -I "$here/codex-session.py" "$pid" "${3:-}" "${4:-}" ;;
   opencode) opencode ;;
   pi) pi ;;
+  agy) agy ;;
   *) exit "$NO_READING" ;;
 esac
