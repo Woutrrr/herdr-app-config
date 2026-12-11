@@ -4,6 +4,11 @@
 !/.gitignore
 !/keys.json
 !/settings.json
+!/INSTRUCTIONS.md
+!/tools/
+!/themes/
+/themes/*
+!/themes/nord.json
 !/layouts/
 /layouts/*
 !/layouts/my-main.json
