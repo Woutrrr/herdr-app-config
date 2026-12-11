@@ -27,8 +27,15 @@ herdr doesn't ship it.
 | `forgejo` | Forgejo side panel for git.paro.software: repo PRs with CI, review requests, assigned issues, inbox. Token in `~/.config/forgejo-token` | own |
 | `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | own |
 | `auto-title` | Names tabs after their agent's session title. Leaves tabs you renamed alone. Draws nothing: it sits in a 0px block | own |
-| `agent-resume` | Types `claude --resume` / `codex resume` into terminals that came back as plain shells after a reboot or herdr-core restart | own |
+| `agent-resume` | Types `claude --resume` / `codex resume` into terminals that came back as plain shells after a reboot or herdr-core restart | installed: [thuanlm215/herdr-agent-resume](https://github.com/thuanlm215/herdr-agent-resume) 0.4.2, unmodified |
 | `open-in-cursor` | Status-bar "Cursor" button (also Ctrl+Shift+I and the palette) that opens the focused pane's git root in the local Cursor. Remote spaces open over Remote-SSH (`cursor://vscode-remote/ssh-remote+<target><folder>`, with the machine's ssh target from `hc machine ls`) | own |
+
+`agent-resume` is someone else's published mod, tracked here as installed so
+every machine gets the same version. Don't edit its files: an update from
+upstream replaces them. To update, install the new release from its GitHub
+repo, check it with `herdr-app check`, then commit and push. The installer's
+record, `mods/agent-resume/.agent-resume-install.json` (package, version and
+file hashes), is gitignored, so a fresh clone doesn't have it.
 
 ### Layout
 
@@ -65,6 +72,36 @@ space menus (`menu`).
   copy, so check this one by hand after it.
 - `~/.claude/skills/herdr-resume-agents/` is an older skill for resuming
   agents. The `agent-resume` mod covers the same ground.
+- `~/.config/forgejo-token` holds the token for the `forgejo` mod. It's a
+  secret, so it's not in this repo.
+
+These hooks belong to the machine where Claude runs, so each machine that runs
+agents needs its own copies.
+
+## On Windows
+
+Herdr runs on Windows too, from this same repo. To set it up:
+
+1. Start herdr-app once so it creates its home folder, then in that folder:
+   `git init`, `git remote add origin git@github.com:Woutrrr/herdr-app-config.git`,
+   `git fetch`, `git checkout -f main`, `git branch -u origin/main`. The
+   `.gitignore` leaves herdr's own files alone. Fetch `upstream` too
+   (`git branch upstream origin/upstream`) so `sync.sh` can run.
+2. Copy `~/.config/forgejo-token` to the same place under the Windows home.
+3. Install herdr's Claude integration so it adds the `herdr-agent-state`
+   hook, and add the `agent_resume.py hook claude` hook by hand (or with the
+   mod's installer), pointing at this folder's `mods/agent-resume/agent_resume.py`.
+   Do it for both Claude accounts.
+4. Run `tools/sync.sh` from Git Bash. It needs `python3` on the PATH.
+
+Known Linux assumptions in the mods, still to fix or check on Windows:
+
+- `forgejo` and `open-in-cursor` open links with `xdg-open`. Windows needs
+  `cmd /c start "" <url>`.
+- `agent-resume` runs `python3` (on Windows often `python` or `py`), falls
+  back to `~/.config/herdr-app` when `HERDR_APP_HOME` isn't set, and looks
+  for `hc` in `~/.local/bin` when it isn't on the PATH. Since it's an
+  upstream mod, report or fix these there rather than editing it here.
 
 ## After a herdr update
 
