@@ -25,17 +25,19 @@ herdr doesn't ship it.
 | `panel-buttons` | Status-bar buttons for side panels the stock tab bar has no button for (Forgejo), plus a `panel-buttons.<panel>` key command per panel. Adds those panels to shared `workspace.panels` so the stock tab bar remembers them per space | own |
 | `fork-agent` | Forks the focused pane's Claude Code session into a new tab of the same space (`claude --resume <id> --fork-session`) | own |
 | `forgejo` | Forgejo side panel for git.paro.software: repo PRs with CI, review requests, assigned issues, inbox. Token in `~/.config/forgejo-token` | own |
-| `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | own |
+| `usage-limits` | Status-bar usage meter for Claude, Codex, OpenCode, Pi and agy, with a detail panel | installed: [nozikov/herdr-usage-limits](https://github.com/nozikov/herdr-usage-limits) as of 2026-11-23 (`4fbfdf3`), unmodified |
 | `auto-title` | Names tabs after their agent's session title. Leaves tabs you renamed alone. Draws nothing: it sits in a 0px block | own |
 | `agent-resume` | Types `claude --resume` / `codex resume` into terminals that came back as plain shells after a reboot or herdr-core restart | installed: [thuanlm215/herdr-agent-resume](https://github.com/thuanlm215/herdr-agent-resume) 0.4.2, unmodified |
 | `open-in-cursor` | Status-bar "Cursor" button (also Ctrl+Shift+I and the palette) that opens the focused pane's git root in the local Cursor. Remote spaces open over Remote-SSH (`cursor://vscode-remote/ssh-remote+<target><folder>`, with the machine's ssh target from `hc machine ls`) | own |
 
-`agent-resume` is someone else's published mod, tracked here as installed so
-every machine gets the same version. Don't edit its files: an update from
-upstream replaces them. To update, install the new release from its GitHub
-repo, check it with `herdr-app check`, then commit and push. The installer's
+`agent-resume` and `usage-limits` are other people's published mods, tracked
+here as installed so every machine gets the same version. Don't edit their
+files: an update from upstream replaces them. Put settings in the layout's
+block `props` instead (the two Claude accounts for `usage-limits` are there).
+To update one, install the new release from its GitHub repo, check it with
+`herdr-app check`, then commit and push. `agent-resume`'s installer keeps a
 record, `mods/agent-resume/.agent-resume-install.json` (package, version and
-file hashes), is gitignored, so a fresh clone doesn't have it.
+file hashes), which is gitignored, so a fresh clone doesn't have it.
 
 ### Layout
 
@@ -100,8 +102,11 @@ Known Linux assumptions in the mods, still to fix or check on Windows:
   `cmd /c start "" <url>`.
 - `agent-resume` runs `python3` (on Windows often `python` or `py`), falls
   back to `~/.config/herdr-app` when `HERDR_APP_HOME` isn't set, and looks
-  for `hc` in `~/.local/bin` when it isn't on the PATH. Since it's an
-  upstream mod, report or fix these there rather than editing it here.
+  for `hc` in `~/.local/bin` when it isn't on the PATH.
+- `usage-limits` runs shell helpers (`helpers/*.sh`); its CI covers Linux and
+  macOS only.
+- For the two upstream mods, report or fix these upstream rather than editing
+  them here.
 
 ## After a herdr update
 
